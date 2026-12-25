@@ -18,7 +18,6 @@ while true; do
 
         now=$(date +"%Y-%m-%d_%H:%M:%S")
 
-        # Calculate traffic speed
         if [[ -n "${RX[$iface]}" ]]; then
 
             drx=$(( (rx - RX[$iface]) / 1024 / INTERVAL ))
