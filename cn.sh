@@ -10,7 +10,7 @@ declare -A RX TX
 
 while true; do
 
-    while read -r iface rx _ _ _ _ _ _ _ tx _; do
+    while read -r iface rx _ _ _ _ _ _ tx _; do
 
         [[ "$iface" == "Inter-"* || "$iface" == "face" ]] && continue
 
@@ -18,19 +18,13 @@ while true; do
 
         now=$(date +"%Y-%m-%d_%H:%M:%S")
 
+        # Calculate traffic speed
         if [[ -n "${RX[$iface]}" ]]; then
 
-            drx=$(awk -v a="$rx" \
-                -v b="${RX[$iface]}" \
-                -v t="$INTERVAL" \
-                'BEGIN { printf "%.2f", (a-b)/1024/t }')
+            drx=$(( (rx - RX[$iface]) / 1024 / INTERVAL ))
+            dtx=$(( (tx - TX[$iface]) / 1024 / INTERVAL ))
 
-            dtx=$(awk -v a="$tx" \
-                -v b="${TX[$iface]}" \
-                -v t="$INTERVAL" \
-                'BEGIN { printf "%.2f", (a-b)/1024/t }')
-
-            printf "%s %-10s RX:%7s kB/s TX:%7s kB/s\n" \
+            printf "%s %-10s RX:%7d kB/s TX:%7d kB/s\n" \
                 "$now" "$iface" "$drx" "$dtx"
 
             echo "$now,$iface,$drx,$dtx" >> "$LOGFILE"
